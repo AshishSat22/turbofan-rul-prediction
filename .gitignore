@@ -16,6 +16,9 @@ ENV/
 data/raw/
 *.zip
 
+# Local Overleaf paper manuscript (kept locally, not tracked in GitHub)
+paper/
+
 # Large intermediate model binaries (ONNX artifact in artifacts/ is tracked)
 experiments/models/*.joblib
 experiments/models/*.pt

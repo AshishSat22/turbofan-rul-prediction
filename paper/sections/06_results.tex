@@ -1,0 +1,54 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Benchmark Comparison Across Architectures}
+Table~\ref{tab:model_benchmark} and Fig.~\ref{fig:model_comp} summarize five-fold CV and holdout test performance across all four evaluated models.
+
+\input{tables/model_benchmark.tex}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/model_comparison.pdf}
+    \caption{Comparison of CV OOF RMSE, holdout test RMSE, and holdout test NASA PHM08 asymmetric score across all four benchmarked models (lower is better; bold labels indicate the best model per panel).}
+    \label{fig:model_comp}
+\end{figure*}
+
+Introducing strictly causal temporal features with Optuna tuning (\texttt{lgbm\_fe\_optuna}) yields a substantial improvement over the raw-sensor baseline: CV OOF RMSE drops from 18.5282 to \textbf{12.1302} cycles ($-34.5\%$), fold-level variance contracts from $\pm1.6168$ to $\pm0.5431$, holdout test RMSE drops from 17.9822 to \textbf{14.4285} cycles ($-19.8\%$), and the safety-critical holdout PHM08 score plummets from 875.08 to \textbf{298.96} ($-65.8\%$). Test predictions span $[5.32, 123.36]$ with zero negative values.
+
+Without any hand-engineered rolling or delta features, the compact 1-layer LSTM (\texttt{lstm\_seq30}, 22,849 parameters) ranks a close second: it achieves a test RMSE of 14.7362 ($+0.3077$ behind FE LightGBM), a PHM08 score of 414.32, the \emph{lowest} cross-validation fold standard deviation ($\pm0.2978$), and the \emph{best} last-cycle CV RMSE (\textbf{2.5843} vs.\ 3.3141 for FE LightGBM). By contrast, the shallow 1D-CNN (\texttt{cnn1d\_seq30}, 12,033 parameters) improves CV RMSE (17.1579 vs.\ 18.5282) and test PHM08 (753.10 vs.\ 875.08) relative to the baseline, but slightly trails on test RMSE (18.0544).
+
+\subsection{Global and Local SHAP Explainability}
+Exact five-fold ensemble TreeSHAP values computed on all 100 test last-cycle snapshots satisfied additivity to machine precision ($\max |\text{base} + \sum \phi_j - \hat{y}| = 2.27\times 10^{-13}$) around an expected base RUL of 86.82 cycles.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/shap_beeswarm.pdf}
+    \caption{Global TreeSHAP beeswarm summary for the top 15 features across the 100 FD001 test last-cycle snapshots (5-fold \texttt{lgbm\_fe\_optuna} ensemble). Positive SHAP values increase predicted RUL; negative values push predictions toward failure.}
+    \label{fig:shap_beeswarm}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/shap_critical_waterfall.pdf}
+    \caption{Local TreeSHAP waterfall for Critical test engine \#34 (predicted 5.32 cycles vs.\ true 7 cycles), illustrating the exact sensor-drift attributions driving the immediate-inspection alert.}
+    \label{fig:shap_waterfall}
+\end{figure}
+
+Fig.~\ref{fig:shap_beeswarm} reveals a striking pattern: \textbf{7 of the top 10} global features are healthy-baseline deltas (\texttt{*\_delta\_init5}), led by \texttt{s\_11\_delta\_init5} (mean $|\text{SHAP}| = 5.96$ cycles---nearly double the runner-up \texttt{s\_4\_roll\_mean\_5} at 3.04 cycles), followed by \texttt{s\_3\_roll\_mean\_15} (2.81), \texttt{s\_13\_delta\_init5} (2.79), \texttt{s\_12\_delta\_init5} (2.47), and \texttt{s\_14\_delta\_init5} (2.27).
+
+Locally, Fig.~\ref{fig:shap_waterfall} audits Critical test engine \#34, where the model predicts \textbf{5.32} cycles against a true RUL of 7 cycles. Large positive pressure/temperature drift relative to initial healthy cycles---\texttt{s\_11\_delta\_init5} $= +0.89$ ($-9.78$ cycles), \texttt{s\_4\_roll\_mean\_5} $= 1427.36$ ($-6.88$), \texttt{s\_3\_roll\_mean\_15} $= 1596.48$ ($-5.75$), and \texttt{s\_4\_ema\_5} $= 1426.70$ ($-5.12$)---consistently push RUL down from 86.82 to 5.32 cycles. Conversely, for Healthy test engine \#78 (predicted 123.36 vs.\ true 107 cycles), near-zero baseline deltas push predictions into Nominal territory.
+
+\subsection{Full-Lifecycle Degradation Curves}
+Fig.~\ref{fig:rul_curves} plots strictly out-of-fold Fold-1 predictions across four validation engines spanning the lifetime spectrum: short-lived engine \#39 (128 cycles, RMSE~19.06), median engines \#61 (185 cycles, RMSE~13.88) and \#51 (213 cycles, RMSE~5.15), and long-lived engine \#69 (362 cycles, RMSE~20.59). All four predictions track the downward transition cleanly across the Warning (25--60) and Critical ($<25$) alert bands and converge tightly to $1.03$--$2.63$ cycles at failure.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/rul_degradation_curves.pdf}
+    \caption{Full-lifecycle out-of-fold predicted vs.\ actual RUL curves for four Fold-1 validation engines spanning short to long lifetimes, overlaid with the API's Critical ($<25$) and Warning (25--60) maintenance alert bands.}
+    \label{fig:rul_curves}
+\end{figure}
+
+\subsection{ONNX Parity, Latency, and API Verification}
+Table~\ref{tab:inference_latency} reports production export verification for the winning five-fold \texttt{lgbm\_fe\_optuna} ensemble. Packed into a single \texttt{ai.onnx.ml} opset-5 \texttt{TreeEnsemble} node (4,268 trees, 93,896 internal nodes, 98,164 leaves), the 3.34~MB ONNX artifact is 64.8\% smaller than the native 9.48~MB \texttt{joblib} bundle while achieving a maximum absolute difference of $1.42\times 10^{-13}$ cycles across all 100 test engines and sub-millisecond single-request CPU latency (\textbf{p50 0.058~ms, p95 0.100~ms, p99 0.227~ms}). End-to-end integration tests (\texttt{pytest tests/test\_api.py}) pass all 14 checks covering \texttt{/health}, single-load lifespan session reuse, real Critical (\#34), Warning (\#17), and Nominal (\#78) engine slices, short trajectories ($<5$ cycles), alert boundary transitions, and HTTP~422 validation errors.
+
+\input{tables/inference_latency.tex}

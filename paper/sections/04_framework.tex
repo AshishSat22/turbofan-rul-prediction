@@ -1,0 +1,71 @@
+\section{Proposed End-to-End Framework}
+\label{sec:framework}
+
+Fig.~\ref{fig:pipeline} illustrates the complete architecture from raw NASA C-MAPSS telemetry through offline validation, model selection, explainability, exact ONNX export, and real-time FastAPI serving.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.65cm and 0.52cm,
+    box/.style={
+        rectangle, rounded corners=3pt, draw=black!75, line width=0.65pt,
+        minimum height=1.08cm, text width=2.22cm, align=center,
+        font=\scriptsize, fill=blue!5
+    },
+    dlbox/.style={box, fill=teal!8},
+    opsbox/.style={box, fill=orange!10},
+    alertbox/.style={box, fill=red!8, text width=2.15cm},
+    arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.7pt, draw=black!75}
+]
+\node[box, fill=gray!10] (raw) {\textbf{Raw Telemetry}\\26 cols: \texttt{unit\_id},\\cycle, \texttt{op\_1--3}, \texttt{s\_1--21}};
+\node[box, right=of raw] (cv) {\textbf{Anti-Leakage CV}\\5-fold \texttt{GroupKFold}\\drop 0-var sensors\\per training fold};
+\node[box, right=of cv] (fe) {\textbf{Causal FE / Windows}\\Roll mean/std, EMA\\($w\!\in\!\{5,15,30\}$),\\$\Delta_{\mathrm{init5}}$, diff$_5$};
+\node[dlbox, right=of fe] (models) {\textbf{Model Benchmark}\\LGBM Baseline\\LGBM + FE (Optuna)\\1D-CNN \& LSTM};
+\node[opsbox, right=of models] (onnx) {\textbf{ONNX Export}\\Opset-5 \texttt{TreeEnsemble}\\IEEE-754 \texttt{float64}\\(3.34~MB, 4,268 trees)};
+\node[alertbox, right=of onnx] (api) {\textbf{FastAPI \texttt{/predict}}\\Lifespan ORT session\\p95: 0.100~ms CPU\\Alert tier + action};
+
+\node[box, below=0.55cm of models, fill=purple!8, text width=3.4cm, minimum height=0.75cm] (shap) {\textbf{Explainability (\texttt{src/explain.py})}\\Exact 5-fold TreeSHAP, waterfalls \& error audit};
+\node[box, below=0.55cm of onnx, fill=green!8, text width=3.0cm, minimum height=0.75cm] (parity) {\textbf{Verification Suite}\\Parity $<10^{-4}$ ($1.42{\times}10^{-13}$)\\14 \texttt{pytest} API tests};
+
+\draw[arr] (raw) -- (cv);
+\draw[arr] (cv) -- (fe);
+\draw[arr] (fe) -- (models);
+\draw[arr] (models) -- (onnx);
+\draw[arr] (onnx) -- (api);
+\draw[arr] (models) -- (shap);
+\draw[arr] (onnx) -- (parity);
+\draw[arr] (parity.east) -| (api.south);
+
+\begin{scope}[on background layer]
+    \node[draw=black!30, dashed, rounded corners=5pt, fill=gray!3,
+          fit=(raw)(cv)(fe)(models)(shap), inner sep=5pt,
+          label={[font=\scriptsize\bfseries, text=black!65]above:Offline Training, Validation \& Diagnostics}] {};
+    \node[draw=black!30, dashed, rounded corners=5pt, fill=orange!2,
+          fit=(onnx)(api)(parity), inner sep=5pt,
+          label={[font=\scriptsize\bfseries, text=black!65]above:Production Packaging \& Serving}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{End-to-end predictive maintenance pipeline for NASA C-MAPSS FD001, enforcing strict per-engine anti-leakage boundaries from raw telemetry ingestion through exact \texttt{float64} ONNX serving and deterministic FastAPI maintenance alerts.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Strict Anti-Leakage Data Pipeline}
+Every script loads raw files via a shared schema validator (\texttt{src/eda.py}) verifying zero missing, infinite, or duplicate $(\texttt{unit\_id}, \texttt{cycle})$ entries. During cross-validation, constant sensors are identified solely on each training fold's rows and removed identically from the matching validation and test splits. Programmatic unit assertions inside \texttt{src/features.py} perturb future cycles ($t>10$) of engine~1 and all cycles of engine~2, confirming machine-precision invariance ($\text{atol}=10^{-12}$) on engine~1 cycles $t \le 10$.
+
+\subsection{Model Families}
+\begin{itemize}
+    \item \textbf{Baseline LightGBM:} Default-style regressor~\cite{ke2017lightgbm} on 15 raw non-constant sensors (\texttt{n\_estimators=300}, \texttt{lr=0.05}, \texttt{num\_leaves=31}, \texttt{subsample=0.8}, \texttt{colsample\_bytree=0.8}).
+    \item \textbf{FE LightGBM + Optuna:} LightGBM trained on 180 causal temporal features with 30-trial TPE hyperparameter search via Optuna~\cite{akiba2019optuna} optimizing five-fold OOF RMSE with 50-round early stopping.
+    \item \textbf{Compact 1D-CNN:} Two \texttt{Conv1d} blocks (channels $32\to64$, kernel size~3, BatchNorm, ReLU, dropout 0.25) over 30-cycle scaled windows $(B,30,15)$, concatenating global average pooling and last-timestep activations into a $128\to32\to1$ head (12,033 trainable parameters).
+    \item \textbf{Compact 1-Layer LSTM:} Single recurrent layer~\cite{hochreiter1997lstm} (hidden size 64) taking the final timestep into a $64\to32\to1$ MLP with dropout 0.25/0.20 (22,849 trainable parameters).
+\end{itemize}
+
+\subsection{Exact \texttt{float64} ONNX Export and FastAPI Serving}
+The winning five-fold ensemble is exported into a single self-contained ONNX graph (\texttt{artifacts/rul\_model.onnx}) alongside its exact preprocessing contract (\texttt{artifacts/preprocess\_config.json}). Rather than emitting \texttt{float32} opset-1 \texttt{TreeEnsembleRegressor} nodes via \texttt{onnxmltools}, we construct a single \texttt{ai.onnx.ml} opset-5 \texttt{TreeEnsemble} node storing all split thresholds and leaf weights (pre-scaled by $1/5$) in IEEE-754 \texttt{float64}.
+
+The FastAPI service (\texttt{src/api.py}) loads this ONNX session once during application startup via FastAPI's \texttt{lifespan} context manager. Incoming \texttt{POST /predict} requests are validated by Pydantic (rejecting missing sensors, non-finite values, non-positive or duplicate cycles with HTTP~422), transformed with the exact causal feature pipeline, scored in CPU ONNX Runtime, and mapped deterministically to three maintenance alert tiers:
+\begin{itemize}
+    \item \textbf{CRITICAL} ($\hat{y} < 25$): ``Schedule immediate inspection''
+    \item \textbf{WARNING} ($25 \le \hat{y} \le 60$): ``Plan maintenance within next service window''
+    \item \textbf{NOMINAL} ($\hat{y} > 60$): ``Continue normal operation''
+\end{itemize}

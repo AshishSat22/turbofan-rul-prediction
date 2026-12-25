@@ -1,0 +1,31 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Raw dataset archives (keep folder layout reproducible via README)
+data/raw/
+*.zip
+
+# Large intermediate model binaries (ONNX artifact in artifacts/ is tracked)
+experiments/models/*.joblib
+experiments/models/*.pt
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*

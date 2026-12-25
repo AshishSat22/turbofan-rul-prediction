@@ -1,0 +1,21 @@
+\section{Introduction}
+\label{sec:intro}
+
+Gas-turbine propulsion systems operate under extreme thermal and mechanical stress, making unplanned engine removals both safety-critical and financially punitive. Moving from fixed-schedule preventive maintenance to condition-based predictive maintenance requires accurately estimating each engine's Remaining Useful Life (RUL)---the number of operational cycles remaining before functional failure---from multivariate on-board sensor telemetry.
+
+In aerospace prognostics, prediction errors are inherently \emph{asymmetric}. Predicting failure slightly early triggers a conservative shop visit, incurring predictable downtime and inspection cost. Conversely, predicting failure late (i.e., overestimating RUL) risks Aircraft-on-Ground (AOG) disruptions, secondary turbomachinery damage, or in-flight failure. Consequently, standard symmetric metrics such as Root Mean Squared Error (RMSE) must be paired with asymmetric scoring functions---most notably the NASA PHM08 score introduced with the C-MAPSS benchmark~\cite{saxena2008damage}---that penalize late predictions exponentially more severely than early ones.
+
+Beyond modeling accuracy, translating RUL research into trustworthy production software requires addressing three recurring pitfalls:
+\begin{enumerate}
+    \item \textbf{Temporal and entity leakage:} Random K-Fold splits distribute adjacent cycles of the same engine across training and validation sets, allowing models to memorize engine-specific baseline offsets. Similarly, computing rolling statistics across engine boundaries or fitting scalers prior to splitting inflates validation metrics.
+    \item \textbf{Opaque alerts:} Maintenance engineers require human-interpretable attribution explaining \emph{why} a specific engine triggered a Critical or Warning alert rather than an uncontextualized scalar prediction.
+    \item \textbf{Deployment parity gaps:} Exporting gradient-boosted ensembles with default \texttt{float32} converters can silently perturb split boundaries relative to native \texttt{float64} inference, altering maintenance alert decisions in production.
+\end{enumerate}
+
+This paper documents an end-to-end, reproducible predictive maintenance pipeline built on NASA C-MAPSS FD001 that resolves all three issues. Our main contributions are:
+\begin{itemize}
+    \item A strict anti-leakage experimental framework combining five-fold \texttt{GroupKFold} on \texttt{unit\_id}, fold-isolated constant-sensor filtering and scaling, and programmatically verified causal temporal features (rolling mean/std, EMA, causal healthy-baseline delta, and 5-cycle slope).
+    \item A controlled benchmark comparing raw-sensor LightGBM, Optuna-tuned feature-engineered LightGBM, a compact 1D-CNN, and a single-layer LSTM under identical splits and unclipped test ground-truth evaluation.
+    \item Exact five-fold ensemble TreeSHAP diagnostics revealing that per-engine baseline-delta features dominate RUL prediction, paired with error decomposition across early and late PHM08 penalties.
+    \item An exact \texttt{float64} ONNX export (\texttt{ai.onnx.ml} opset~5 \texttt{TreeEnsemble}) eliminating a 7.36-cycle \texttt{float32} conversion drift to achieve $1.42\times 10^{-13}$ numerical parity and 0.100~ms p95 CPU latency behind a tested FastAPI inference service.
+\end{itemize}

@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{NASA C-MAPSS FD001 Dataset Summary and Sensor Selection}
+\label{tab:dataset_summary}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Split / Attribute} & \textbf{Train} & \textbf{Test} & \textbf{True RUL} \\
+\midrule
+Engines (\texttt{unit\_id}) & 100 & 100 & 100 \\
+Total Cycle Rows & 20,631 & 13,096 & -- \\
+Missing / Duplicate Rows & 0 / 0 & 0 / 0 & 0 / -- \\
+Min -- Max Length (cycles) & 128 -- 362 & 31 -- 303 & 7 -- 145 \\
+Mean $\pm$ SD (cycles) & 206.31 $\pm$ 46.34 & 130.96 $\pm$ 53.59 & 75.52 $\pm$ 41.56 \\
+Median (IQR) (cycles) & 199.0 (177.0--229.2) & 133.5 (88.8--164.2) & 86.0 (32.8--112.2) \\
+\midrule
+\multicolumn{4}{@{}p{0.94\columnwidth}@{}}{\textbf{Dropped constant sensors (6):} s\_1, s\_5, s\_10, s\_16, s\_18, s\_19 (zero variance on every training fold).} \\
+\multicolumn{4}{@{}p{0.94\columnwidth}@{}}{\textbf{Active sensors (15):} 14 informative plus near-constant s\_6 (2 unique values, $\sigma = 0.0014$). Operational settings: \texttt{op\_3} constant (100.0); \texttt{op\_1}, \texttt{op\_2} sea-level jitter.} \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,380 @@
+{
+  "data_paths": {
+    "train": "data\\raw\\archive\\CMaps\\train_FD001.txt",
+    "test": "data\\raw\\archive\\CMaps\\test_FD001.txt",
+    "rul": "data\\raw\\archive\\CMaps\\RUL_FD001.txt"
+  },
+  "train_integrity": {
+    "split": "train_FD001",
+    "shape": [
+      20631,
+      26
+    ],
+    "n_engines": 100,
+    "missing_values": 0,
+    "inf_values": 0,
+    "duplicate_unit_cycle": 0,
+    "all_start_at_cycle_1": true,
+    "all_cycles_contiguous": true,
+    "cycle_length_stats": {
+      "count": 100.0,
+      "mean": 206.31,
+      "std": 46.3427492067573,
+      "min": 128.0,
+      "25%": 177.0,
+      "50%": 199.0,
+      "75%": 229.25,
+      "max": 362.0
+    }
+  },
+  "test_integrity": {
+    "split": "test_FD001",
+    "shape": [
+      13096,
+      26
+    ],
+    "n_engines": 100,
+    "missing_values": 0,
+    "inf_values": 0,
+    "duplicate_unit_cycle": 0,
+    "all_start_at_cycle_1": true,
+    "all_cycles_contiguous": true,
+    "cycle_length_stats": {
+      "count": 100.0,
+      "mean": 130.96,
+      "std": 53.5934791751852,
+      "min": 31.0,
+      "25%": 88.75,
+      "50%": 133.5,
+      "75%": 164.25,
+      "max": 303.0
+    }
+  },
+  "test_rul_stats": {
+    "count": 100,
+    "min": 7.0,
+    "q25": 32.75,
+    "median": 86.0,
+    "mean": 75.52,
+    "std": 41.555620558475596,
+    "q75": 112.25,
+    "max": 145.0
+  },
+  "constant_sensors": [
+    "s_1",
+    "s_5",
+    "s_10",
+    "s_16",
+    "s_18",
+    "s_19"
+  ],
+  "near_constant_sensors": [
+    "s_6"
+  ],
+  "informative_sensors": [
+    "s_2",
+    "s_3",
+    "s_4",
+    "s_7",
+    "s_8",
+    "s_9",
+    "s_11",
+    "s_12",
+    "s_13",
+    "s_14",
+    "s_15",
+    "s_17",
+    "s_20",
+    "s_21"
+  ],
+  "op_variability": [
+    {
+      "column": "op_1",
+      "dtype": "float64",
+      "n_unique": 158,
+      "mean": -8.870146866366145e-06,
+      "std": 0.0021872604380133807,
+      "min": -0.0087,
+      "max": 0.0087,
+      "range": 0.0174,
+      "status": "near_constant"
+    },
+    {
+      "column": "op_2",
+      "dtype": "float64",
+      "n_unique": 13,
+      "mean": 2.3508312733265463e-06,
+      "std": 0.0002930550220098974,
+      "min": -0.0006,
+      "max": 0.0006,
+      "range": 0.0012,
+      "status": "near_constant"
+    },
+    {
+      "column": "op_3",
+      "dtype": "float64",
+      "n_unique": 1,
+      "mean": 100.0,
+      "std": 0.0,
+      "min": 100.0,
+      "max": 100.0,
+      "range": 0.0,
+      "status": "constant"
+    }
+  ],
+  "sensor_variability": [
+    {
+      "column": "s_1",
+      "dtype": "float64",
+      "n_unique": 1,
+      "mean": 518.67,
+      "std": 0.0,
+      "min": 518.67,
+      "max": 518.67,
+      "range": 0.0,
+      "status": "constant"
+    },
+    {
+      "column": "s_2",
+      "dtype": "float64",
+      "n_unique": 310,
+      "mean": 642.6809335466046,
+      "std": 0.50004115093577,
+      "min": 641.21,
+      "max": 644.53,
+      "range": 3.3199999999999363,
+      "status": "informative"
+    },
+    {
+      "column": "s_3",
+      "dtype": "float64",
+      "n_unique": 3012,
+      "mean": 1590.5231186079202,
+      "std": 6.131000927188836,
+      "min": 1571.04,
+      "max": 1616.91,
+      "range": 45.87000000000012,
+      "status": "informative"
+    },
+    {
+      "column": "s_4",
+      "dtype": "float64",
+      "n_unique": 4051,
+      "mean": 1408.9337816877514,
+      "std": 9.000386644877734,
+      "min": 1382.25,
+      "max": 1441.49,
+      "range": 59.24000000000001,
+      "status": "informative"
+    },
+    {
+      "column": "s_5",
+      "dtype": "float64",
+      "n_unique": 1,
+      "mean": 14.620000000000005,
+      "std": 5.329070518200751e-15,
+      "min": 14.62,
+      "max": 14.62,
+      "range": 0.0,
+      "status": "constant"
+    },
+    {
+      "column": "s_6",
+      "dtype": "float64",
+      "n_unique": 2,
+      "mean": 21.609803208763513,
+      "std": 0.0013889512497306162,
+      "min": 21.6,
+      "max": 21.61,
+      "range": 0.00999999999999801,
+      "status": "near_constant"
+    },
+    {
+      "column": "s_7",
+      "dtype": "float64",
+      "n_unique": 513,
+      "mean": 553.367711211284,
+      "std": 0.8850708068616238,
+      "min": 549.85,
+      "max": 556.06,
+      "range": 6.209999999999923,
+      "status": "informative"
+    },
+    {
+      "column": "s_8",
+      "dtype": "float64",
+      "n_unique": 53,
+      "mean": 2388.0966516407348,
+      "std": 0.07098375851045081,
+      "min": 2387.9,
+      "max": 2388.56,
+      "range": 0.6599999999998545,
+      "status": "informative"
+    },
+    {
+      "column": "s_9",
+      "dtype": "float64",
+      "n_unique": 6403,
+      "mean": 9065.242940720276,
+      "std": 22.082344331737623,
+      "min": 9021.73,
+      "max": 9244.59,
+      "range": 222.86000000000058,
+      "status": "informative"
+    },
+    {
+      "column": "s_10",
+      "dtype": "float64",
+      "n_unique": 1,
+      "mean": 1.3,
+      "std": 0.0,
+      "min": 1.3,
+      "max": 1.3,
+      "range": 0.0,
+      "status": "constant"
+    },
+    {
+      "column": "s_11",
+      "dtype": "float64",
+      "n_unique": 159,
+      "mean": 47.54116814502448,
+      "std": 0.26708092559826174,
+      "min": 46.85,
+      "max": 48.53,
+      "range": 1.6799999999999997,
+      "status": "informative"
+    },
+    {
+      "column": "s_12",
+      "dtype": "float64",
+      "n_unique": 427,
+      "mean": 521.4134700208424,
+      "std": 0.7375355171108342,
+      "min": 518.69,
+      "max": 523.38,
+      "range": 4.689999999999941,
+      "status": "informative"
+    },
+    {
+      "column": "s_13",
+      "dtype": "float64",
+      "n_unique": 56,
+      "mean": 2388.0961523920314,
+      "std": 0.07191717269564056,
+      "min": 2387.88,
+      "max": 2388.56,
+      "range": 0.6799999999998363,
+      "status": "informative"
+    },
+    {
+      "column": "s_14",
+      "dtype": "float64",
+      "n_unique": 6078,
+      "mean": 8143.752722117203,
+      "std": 19.075713652092396,
+      "min": 8099.94,
+      "max": 8293.72,
+      "range": 193.77999999999975,
+      "status": "informative"
+    },
+    {
+      "column": "s_15",
+      "dtype": "float64",
+      "n_unique": 1918,
+      "mean": 8.442145581891328,
+      "std": 0.037504128992332054,
+      "min": 8.3249,
+      "max": 8.5848,
+      "range": 0.2599,
+      "status": "informative"
+    },
+    {
+      "column": "s_16",
+      "dtype": "float64",
+      "n_unique": 1,
+      "mean": 0.030000000000000002,
+      "std": 3.469446951953614e-18,
+      "min": 0.03,
+      "max": 0.03,
+      "range": 0.0,
+      "status": "constant"
+    },
+    {
+      "column": "s_17",
+      "dtype": "int64",
+      "n_unique": 13,
+      "mean": 393.2106538703892,
+      "std": 1.548725489308388,
+      "min": 388.0,
+      "max": 400.0,
+      "range": 12.0,
+      "status": "informative"
+    },
+    {
+      "column": "s_18",
+      "dtype": "int64",
+      "n_unique": 1,
+      "mean": 2388.0,
+      "std": 0.0,
+      "min": 2388.0,
+      "max": 2388.0,
+      "range": 0.0,
+      "status": "constant"
+    },
+    {
+      "column": "s_19",
+      "dtype": "float64",
+      "n_unique": 1,
+      "mean": 100.0,
+      "std": 0.0,
+      "min": 100.0,
+      "max": 100.0,
+      "range": 0.0,
+      "status": "constant"
+    },
+    {
+      "column": "s_20",
+      "dtype": "float64",
+      "n_unique": 120,
+      "mean": 38.81627066065629,
+      "std": 0.18074204736330857,
+      "min": 38.14,
+      "max": 39.43,
+      "range": 1.2899999999999991,
+      "status": "informative"
+    },
+    {
+      "column": "s_21",
+      "dtype": "float64",
+      "n_unique": 4745,
+      "mean": 23.289705360864716,
+      "std": 0.10824825121269074,
+      "min": 22.8942,
+      "max": 23.6184,
+      "range": 0.7241999999999997,
+      "status": "informative"
+    }
+  ],
+  "sensor_corr_with_rul_clipped": {
+    "s_11": -0.775229821871158,
+    "s_4": -0.7571567446044734,
+    "s_12": 0.7488698691357298,
+    "s_7": 0.7330210310750626,
+    "s_15": -0.7208584828528034,
+    "s_21": 0.7073341478068336,
+    "s_20": 0.7046255559265816,
+    "s_17": -0.6808294987192683,
+    "s_2": -0.6784582844138087,
+    "s_3": -0.655030388486991,
+    "s_8": -0.6245680273995373,
+    "s_13": -0.6240343312687711,
+    "s_9": -0.46215091781290757,
+    "s_14": -0.3697525579251208
+  },
+  "plots_saved": [
+    "experiments/eda/cycle_length_distribution.png",
+    "experiments/eda/correlation_heatmap.png",
+    "experiments/eda/sensor_degradation_fleet.png",
+    "experiments/eda/sensor_degradation_engines.png"
+  ]
+}

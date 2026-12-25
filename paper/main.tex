@@ -1,0 +1,52 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,shapes.geometric}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\begin{document}
+
+\title{Leakage-Free Remaining Useful Life Prediction for Turbofan Engines:\\
+Causal Temporal Features, Asymmetric Risk Evaluation, and Sub-Millisecond ONNX Deployment}
+
+\author{
+\IEEEauthorblockN{Predictive Maintenance Engineering Team}
+\IEEEauthorblockA{Repository: \texttt{ML\_MOD} --- NASA C-MAPSS FD001 Benchmark\\
+Reproducible Pipeline, Explainability, and Edge Inference Study}
+}
+
+\maketitle
+
+\input{sections/abstract.tex}
+
+\begin{IEEEkeywords}
+Remaining Useful Life, Predictive Maintenance, NASA C-MAPSS, LightGBM, LSTM, SHAP, ONNX Runtime, Anti-Leakage Validation
+\end{IEEEkeywords}
+
+\input{sections/01_intro.tex}
+\input{sections/02_related_work.tex}
+\input{sections/03_system_model.tex}
+\input{sections/04_framework.tex}
+\input{sections/05_experimental_setup.tex}
+\input{sections/06_results.tex}
+\input{sections/07_discussion.tex}
+\input{sections/08_conclusion.tex}
+
+\section*{Acknowledgment}
+The authors thank NASA Ames Research Center for releasing the C-MAPSS turbofan engine degradation benchmark dataset~\cite{saxena2008damage}. All code, experiment logs, ONNX artifacts, and test suites used to produce the results in this paper are archived in the accompanying repository.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

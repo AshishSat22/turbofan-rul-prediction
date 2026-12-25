@@ -1,0 +1,51 @@
+{
+  "timestamp_utc": "2026-12-25T08:54:31.082572+00:00",
+  "winning_experiment": "lgbm_fe_optuna",
+  "model_type": "LightGBMRegressor_5FoldEnsemble",
+  "onnx_model_path": "artifacts\\rul_model.onnx",
+  "onnx_size_mb": 3.3427,
+  "onnxruntime_version": "1.30.0",
+  "export_details": {
+    "opsets": {
+      "ai.onnx": 21,
+      "ai.onnx.ml": 5
+    },
+    "n_trees_total": 4268,
+    "n_internal_nodes": 93896,
+    "n_leaves": 98164,
+    "precision": "float64"
+  },
+  "parity_check": {
+    "n_engines": 100,
+    "tolerance": 0.0001,
+    "max_abs_diff": 1.4210854715202004e-13,
+    "mean_abs_diff": 3.61488616817951e-14,
+    "worst_engine_unit_id": 28,
+    "passed": true,
+    "native_test_metrics": {
+      "n_samples": 100,
+      "rmse": 14.428530795473737,
+      "phm08_score": 298.9641295667272,
+      "phm08_mean": 2.9896412956672718
+    },
+    "onnx_test_metrics": {
+      "n_samples": 100,
+      "rmse": 14.428530795473732,
+      "phm08_score": 298.96412956672697,
+      "phm08_mean": 2.9896412956672695
+    }
+  },
+  "latency_ms": {
+    "warmup_runs": 50,
+    "timed_runs": 1000,
+    "batch_size": 1,
+    "provider": "CPUExecutionProvider",
+    "p50_ms": 0.0576,
+    "p95_ms": 0.09956999999999994,
+    "p99_ms": 0.22680899999999998,
+    "mean_ms": 0.06278729999999999,
+    "std_ms": 0.03175525670987404,
+    "min_ms": 0.0391,
+    "max_ms": 0.3833
+  }
+}

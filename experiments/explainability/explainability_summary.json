@@ -1,0 +1,168 @@
+{
+  "model_path": "experiments\\models\\lgbm_fe.joblib",
+  "expected_value_base_rul": 86.818892912154,
+  "test_metrics": {
+    "n_samples": 100,
+    "rmse": 14.428530795473737,
+    "phm08_score": 298.9641295667272,
+    "phm08_mean": 2.9896412956672718
+  },
+  "top_15_features": [
+    {
+      "feature": "s_11_delta_init5",
+      "mean_abs_shap": 5.9602824022099945
+    },
+    {
+      "feature": "s_4_roll_mean_5",
+      "mean_abs_shap": 3.0423656286493737
+    },
+    {
+      "feature": "s_3_roll_mean_15",
+      "mean_abs_shap": 2.806180357217587
+    },
+    {
+      "feature": "s_13_delta_init5",
+      "mean_abs_shap": 2.7912664788850448
+    },
+    {
+      "feature": "s_12_delta_init5",
+      "mean_abs_shap": 2.470552237723628
+    },
+    {
+      "feature": "s_14_delta_init5",
+      "mean_abs_shap": 2.2742084085346614
+    },
+    {
+      "feature": "s_4_ema_5",
+      "mean_abs_shap": 2.241995999327452
+    },
+    {
+      "feature": "s_8_delta_init5",
+      "mean_abs_shap": 2.103496236266115
+    },
+    {
+      "feature": "s_4_delta_init5",
+      "mean_abs_shap": 1.9760022007154054
+    },
+    {
+      "feature": "s_9_delta_init5",
+      "mean_abs_shap": 1.883546035109597
+    },
+    {
+      "feature": "s_15_delta_init5",
+      "mean_abs_shap": 1.5267699510343165
+    },
+    {
+      "feature": "s_20_delta_init5",
+      "mean_abs_shap": 1.357077528624961
+    },
+    {
+      "feature": "s_15_roll_mean_15",
+      "mean_abs_shap": 1.3368491493130663
+    },
+    {
+      "feature": "s_14_roll_std_30",
+      "mean_abs_shap": 1.3329443644626926
+    },
+    {
+      "feature": "s_2_ema_15",
+      "mean_abs_shap": 1.2713602561183237
+    }
+  ],
+  "local_examples": {
+    "critical": {
+      "unit_id": 34,
+      "pred_rul": 5.320115906940588,
+      "true_rul": 7.0,
+      "plot": "experiments\\explainability\\shap_waterfall_critical_u34.png"
+    },
+    "healthy": {
+      "unit_id": 78,
+      "pred_rul": 123.35590318548687,
+      "true_rul": 107.0,
+      "plot": "experiments\\explainability\\shap_waterfall_healthy_u78.png"
+    }
+  },
+  "error_analysis": {
+    "n_late": 56,
+    "n_early": 44,
+    "late_phm08_sum": 125.74124857067882,
+    "early_phm08_sum": 173.22288099604833,
+    "late_phm08_pct": 42.05897501914659,
+    "top5_worst_phm08_engines": [
+      {
+        "unit_id": 12,
+        "y_true": 124.0,
+        "y_pred": 71.52103727082162,
+        "error_d": -52.47896272917838,
+        "phm08_penalty": 55.647241177387706
+      },
+      {
+        "unit_id": 93,
+        "y_true": 85.0,
+        "y_pred": 46.55504699267375,
+        "error_d": -38.44495300732625,
+        "phm08_penalty": 18.24601598481862
+      },
+      {
+        "unit_id": 50,
+        "y_true": 79.0,
+        "y_pred": 108.31055272202084,
+        "error_d": 29.310552722020844,
+        "phm08_penalty": 17.747403675755134
+      },
+      {
+        "unit_id": 15,
+        "y_true": 83.0,
+        "y_pred": 111.41502926412868,
+        "error_d": 28.415029264128677,
+        "phm08_penalty": 16.14150861337703
+      },
+      {
+        "unit_id": 67,
+        "y_true": 77.0,
+        "y_pred": 104.81359013034728,
+        "error_d": 27.81359013034728,
+        "phm08_penalty": 15.140941799590642
+      }
+    ]
+  },
+  "validation_degradation_engines": [
+    {
+      "unit_id": 39,
+      "max_cycle": 128,
+      "rmse_vs_clipped": 19.061038663338145,
+      "phm08_vs_clipped": 995.05138175264,
+      "last_cycle_pred": 2.0359648352352737
+    },
+    {
+      "unit_id": 61,
+      "max_cycle": 185,
+      "rmse_vs_clipped": 13.87834133101962,
+      "phm08_vs_clipped": 771.5966821286478,
+      "last_cycle_pred": 1.0300593823648698
+    },
+    {
+      "unit_id": 51,
+      "max_cycle": 213,
+      "rmse_vs_clipped": 5.152197638508525,
+      "phm08_vs_clipped": 106.37026433701092,
+      "last_cycle_pred": 2.453021682456456
+    },
+    {
+      "unit_id": 69,
+      "max_cycle": 362,
+      "rmse_vs_clipped": 20.587759018807606,
+      "phm08_vs_clipped": 1801.701724350697,
+      "last_cycle_pred": 2.6332102623791482
+    }
+  ],
+  "plots_saved": [
+    "experiments/explainability/shap_beeswarm.png",
+    "experiments/explainability/shap_top15_bar.png",
+    "experiments\\explainability\\shap_waterfall_critical_u34.png",
+    "experiments\\explainability\\shap_waterfall_healthy_u78.png",
+    "experiments/explainability/test_pred_vs_actual.png",
+    "experiments/explainability/val_degradation_curves.png"
+  ]
+}
